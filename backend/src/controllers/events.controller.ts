@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { createEventSchema } from "../schemas/events.schemas.js";
 
 import {
   findAllEvents,
@@ -21,8 +22,14 @@ export const getEventById = (req: Request, res: Response) => {
 };
 
 export const createNewEvent = (req: Request, res: Response) => {
-  const { name, spotsLeft, description } = req.body;
+  const result = createEventSchema.safeParse(req.body);
 
-  const event = createEvent({ name, spotsLeft, description });
+  if (!result.success) {
+    return res
+      .status(400)
+      .json({ message: "Invalid input", errors: result.error.issues });
+  }
+
+  const event = createEvent(result.data);
   res.status(201).json(event);
 };
