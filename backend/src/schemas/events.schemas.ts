@@ -5,3 +5,5 @@ export const createEventSchema = z.object({
   spotsLeft: z.number().int().positive("Must be 1 or greater"),
   description: z.string(),
 });
+
+export const updateEventSchema = createEventSchema.partial();

@@ -1,3 +1,6 @@
+import { event } from "../types/event.js";
+import { prisma } from "../config/prisma.js";
+
 const events = [
   {
     id: 1,
@@ -13,24 +16,22 @@ const events = [
   },
 ];
 
-export function findAllEvents() {
-  return events;
+export async function findAllEvents() {
+  return prisma.event.findMany();
 }
 
-export function findEventById(id: number) {
-  return events.find((e) => e.id === id);
+export async function findEventById(id: number) {
+  return prisma.event.findUnique({ where: { id } });
 }
 
-export function createEvent(event: {
-  name: string;
-  spotsLeft: number;
-  description: string;
-}) {
-  const newEvent = {
-    id: events.length + 1,
-    ...event,
-  };
+export async function createEvent(event: event) {
+  return prisma.event.create({ data: event });
+}
 
-  events.push(newEvent);
-  return newEvent;
+export async function updateEvent(id: number, partialEvent: Partial<event>) {
+  return prisma.event.update({ where: { id }, data: partialEvent });
+}
+
+export async function deleteEvent(id: number) {
+  return prisma.event.delete({ where: { id } });
 }
