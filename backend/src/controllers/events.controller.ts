@@ -19,6 +19,9 @@ export const getAllEvents = async (req: Request, res: Response) => {
 
 export const getEventById = async (req: Request, res: Response) => {
   const id = Number(req.params.id);
+  if (isNaN(id)) {
+    return res.status(400).json({ message: "Invalid ID" });
+  }
 
   const event = await findEventById(id);
   if (!event) {
@@ -42,6 +45,9 @@ export const createNewEvent = async (req: Request, res: Response) => {
 
 export const updateExistingEvent = async (req: Request, res: Response) => {
   const id = Number(req.params.id);
+  if (isNaN(id)) {
+    return res.status(400).json({ message: "Invalid ID" });
+  }
   const result = updateEventSchema.safeParse(req.body);
 
   if (!result.success) {
@@ -59,6 +65,10 @@ export const updateExistingEvent = async (req: Request, res: Response) => {
 
 export const deleteExistingEvent = async (req: Request, res: Response) => {
   const id = Number(req.params.id);
+  if (isNaN(id)) {
+    return res.status(400).json({ message: "Invalid ID" });
+  }
+
   const existingEvent = await findEventById(id);
 
   if (!existingEvent) {
