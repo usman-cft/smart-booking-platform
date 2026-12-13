@@ -2,6 +2,8 @@ import type { Request, Response } from "express";
 import {
   createEventSchema,
   updateEventSchema,
+  registerUserSchema,
+  loginUserSchema,
 } from "../schemas/events.schemas.js";
 
 import {
@@ -10,6 +12,9 @@ import {
   createEvent,
   updateEvent,
   deleteEvent,
+  registerUser,
+  findUserByEmail,
+  loginUser,
 } from "../services/events.service.js";
 
 export const getAllEvents = async (req: Request, res: Response) => {
@@ -77,4 +82,39 @@ export const deleteExistingEvent = async (req: Request, res: Response) => {
 
   const result = await deleteEvent(id);
   return res.json({ message: "Event deleted successfully" });
+};
+
+export const registerNewUser = async (req: Request, res: Response) => {
+  const result = registerUserSchema.safeParse(req.body);
+  if (!result.success) {
+    return res
+      .status(400)
+      .json({ message: "Invalid input", errors: result.error.issues });
+  }
+
+  const existingUser = await findUserByEmail(result.data.email);
+  if (existingUser) {
+    return res.status(400).json({ message: "Email already in use" });
+  }
+  const user = await registerUser(result.data);
+  return res.status(201).json(user);
+};
+
+export const LoginExistingUser = async (req: Request, res: Response) => {
+  const result = loginUserSchema.safeParse(req.body);
+  if (!result.success) {
+    return res
+      .status(400)
+      .json({ message: "Invalid input", errors: result.error.issues });
+  }
+
+  try {
+    const user = await loginUser(result.data.email, result.data.password);
+    return res.json(user);
+  } catch (error) {
+    if (error instanceof Error) {
+      return res.status(401).json({ message: error.message });
+    }
+    throw error;
+  }
 };
