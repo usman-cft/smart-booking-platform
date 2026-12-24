@@ -4,21 +4,6 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { JWT_SECRET } from "../config/jwt.js";
 
-const events = [
-  {
-    id: 1,
-    name: "Badminton",
-    spotsLeft: 5,
-    description: "This is a badminton event",
-  },
-  {
-    id: 2,
-    name: "Football",
-    spotsLeft: 11,
-    description: "This is a football event",
-  },
-];
-
 export async function findAllEvents() {
   return prisma.event.findMany();
 }
