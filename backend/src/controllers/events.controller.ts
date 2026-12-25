@@ -43,8 +43,11 @@ export const createNewEvent = async (req: Request, res: Response) => {
       .status(400)
       .json({ message: "Invalid input", errors: result.error.issues });
   }
+  if (!req.userId) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
 
-  const event = await createEvent(result.data);
+  const event = await createEvent(result.data, req.userId);
   res.status(201).json(event);
 };
 
@@ -60,9 +63,14 @@ export const updateExistingEvent = async (req: Request, res: Response) => {
       .status(400)
       .json({ message: "Invalid input", errors: result.error.issues });
   }
+
   const existingEvent = await findEventById(id);
   if (!existingEvent) {
     return res.status(404).json({ message: "Event not found" });
+  }
+
+  if (existingEvent.organizerId !== req.userId) {
+    return res.status(403).json({ message: "You can not update this event" });
   }
   const event = await updateEvent(id, result.data);
   return res.json(event);
@@ -78,6 +86,10 @@ export const deleteExistingEvent = async (req: Request, res: Response) => {
 
   if (!existingEvent) {
     return res.status(404).json({ message: "Event not found" });
+  }
+
+  if (existingEvent.organizerId !== req.userId) {
+    return res.status(403).json({ message: "You can not delete this event" });
   }
 
   const result = await deleteEvent(id);

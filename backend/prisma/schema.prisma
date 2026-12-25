@@ -17,6 +17,8 @@ model Event {
   name        String
   spotsLeft   Int
   description String
+  organizerId Int
+  organizer   User   @relation(fields: [organizerId], references: [id])
 }
 
 model User {
@@ -25,4 +27,5 @@ model User {
   email     String   @unique
   password  String
   createdAt DateTime @default(now())
+  events    Event[]
 }

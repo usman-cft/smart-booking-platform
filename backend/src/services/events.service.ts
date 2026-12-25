@@ -12,8 +12,8 @@ export async function findEventById(id: number) {
   return prisma.event.findUnique({ where: { id } });
 }
 
-export async function createEvent(event: event) {
-  return prisma.event.create({ data: event });
+export async function createEvent(event: event, organizerId: number) {
+  return prisma.event.create({ data: { ...event, organizerId } });
 }
 
 export async function updateEvent(id: number, partialEvent: Partial<event>) {

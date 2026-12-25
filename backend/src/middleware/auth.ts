@@ -16,7 +16,8 @@ export const requireAuth = (
   const token = header.split(" ")[1];
 
   try {
-    jwt.verify(token, JWT_SECRET);
+    const payload = jwt.verify(token, JWT_SECRET) as { id: number };
+    req.userId = payload.id;
     next();
   } catch {
     return res.status(401).json({ message: "Invalid or expired token" });
