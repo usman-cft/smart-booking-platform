@@ -5,7 +5,7 @@ import jwt from "jsonwebtoken";
 import { JWT_SECRET } from "../config/jwt.js";
 
 export async function findAllEvents() {
-  return prisma.event.findMany();
+  return prisma.event.findMany({ orderBy: { id: "asc" } });
 }
 
 export async function findEventById(id: number) {
@@ -125,9 +125,11 @@ export async function leaveEvent(userId: number, eventId: number) {
 export async function findMyEvents(userId: number) {
   const created = await prisma.event.findMany({
     where: { organizerId: userId },
+    orderBy: { id: "asc" },
   });
   const joined = await prisma.event.findMany({
     where: { participants: { some: { userId } } },
+    orderBy: { id: "asc" },
   });
 
   return { created, joined };

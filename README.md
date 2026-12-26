@@ -1,6 +1,6 @@
-# Pakka Plan
+# OneMore
 
-Plan activities with others (padel, badminton, football, gaming, study and more). Create an event, say how many people you need, and others join until it is full.
+OneMore: plan activities with others (padel, badminton, football, gaming, study and more). Create an event, say how many people you need, and others join until it is full.
 
 A learning project: built step by step for practice.
 
