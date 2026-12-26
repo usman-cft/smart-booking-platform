@@ -16,8 +16,10 @@ import {
   findUserByEmail,
   loginUser,
   joinEventWithSpot,
+  leaveEvent,
   findUserById,
   findParticipant,
+  findMyEvents,
 } from "../services/events.service.js";
 
 export const getAllEvents = async (req: Request, res: Response) => {
@@ -168,4 +170,35 @@ export const joinExistingEvent = async (req: Request, res: Response) => {
     return res.status(409).json({ message: "Event is full" });
   }
   return res.status(201).json({ message: "Joined successfully", ...result });
+};
+
+export const leaveExistingEvent = async (req: Request, res: Response) => {
+  const eventId = Number(req.params.id);
+  if (isNaN(eventId)) {
+    return res.status(400).json({ message: "Invalid ID" });
+  }
+
+  if (req.userId === undefined) {
+    return res.status(401).json({ message: "Please log in" });
+  }
+
+  const event = await findEventById(eventId);
+  if (!event) {
+    return res.status(404).json({ message: "Event not found" });
+  }
+
+  const result = await leaveEvent(req.userId, eventId);
+  if (!result) {
+    return res.status(404).json({ message: "You have not joined this event" });
+  }
+
+  return res.json({ message: "Left the event", ...result });
+};
+
+export const getMyEvents = async (req: Request, res: Response) => {
+  if (req.userId === undefined) {
+    return res.status(401).json({ message: "Please log in" });
+  }
+  const myEvents = await findMyEvents(req.userId);
+  return res.json(myEvents);
 };

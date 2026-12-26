@@ -98,3 +98,37 @@ export async function joinEventWithSpot(
     return { participant, spotsLeft: event?.spotsLeft };
   });
 }
+
+export async function leaveEvent(userId: number, eventId: number) {
+  return prisma.$transaction(async (tx) => {
+    const deleted = await tx.participant.deleteMany({
+      where: { userId, eventId },
+    });
+
+    if (deleted.count === 0) {
+      return null;
+    }
+
+    const updated = await tx.event.updateMany({
+      where: { id: eventId },
+      data: { spotsLeft: { increment: 1 } },
+    });
+
+    if (updated.count === 0) {
+      return null;
+    }
+
+    const event = await tx.event.findUnique({ where: { id: eventId } });
+    return { spotsLeft: event?.spotsLeft };
+  });
+}
+export async function findMyEvents(userId: number) {
+  const created = await prisma.event.findMany({
+    where: { organizerId: userId },
+  });
+  const joined = await prisma.event.findMany({
+    where: { participants: { some: { userId } } },
+  });
+
+  return { created, joined };
+}
