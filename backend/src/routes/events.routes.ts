@@ -8,6 +8,7 @@ import {
   deleteExistingEvent,
   registerNewUser,
   LoginExistingUser,
+  joinExistingEvent,
 } from "../controllers/events.controller.js";
 
 const router = Router();
@@ -19,4 +20,5 @@ router.patch("/:id", requireAuth, updateExistingEvent);
 router.delete("/:id", requireAuth, deleteExistingEvent);
 router.post("/register", registerNewUser);
 router.post("/login", LoginExistingUser);
+router.post("/:id/join", requireAuth, joinExistingEvent);
 export default router;

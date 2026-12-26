@@ -15,6 +15,9 @@ import {
   registerUser,
   findUserByEmail,
   loginUser,
+  joinEventWithSpot,
+  findUserById,
+  findParticipant,
 } from "../services/events.service.js";
 
 export const getAllEvents = async (req: Request, res: Response) => {
@@ -129,4 +132,40 @@ export const LoginExistingUser = async (req: Request, res: Response) => {
     }
     throw error;
   }
+};
+
+export const joinExistingEvent = async (req: Request, res: Response) => {
+  const eventId = Number(req.params.id);
+  if (isNaN(eventId)) {
+    return res.status(400).json({ message: "Invalid ID" });
+  }
+
+  if (req.userId === undefined) {
+    return res.status(401).json({ message: "Please log in" });
+  }
+
+  const event = await findEventById(eventId);
+  if (!event) {
+    return res.status(404).json({ message: "Event not found" });
+  }
+
+  const user = await findUserById(req.userId);
+  if (!user) {
+    return res.status(401).json({ message: "User not found" });
+  }
+
+  const alreadyJoined = await findParticipant(req.userId, eventId);
+  if (alreadyJoined) {
+    return res.status(409).json({ message: "Already joined" });
+  }
+
+  if (event.spotsLeft < 1) {
+    return res.status(409).json({ message: "Event is full" });
+  }
+
+  const result = await joinEventWithSpot(req.userId, user.name, eventId);
+  if (!result) {
+    return res.status(409).json({ message: "Event is full" });
+  }
+  return res.status(201).json({ message: "Joined successfully", ...result });
 };

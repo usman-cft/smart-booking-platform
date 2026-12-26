@@ -55,3 +55,46 @@ export async function loginUser(email: string, password: string) {
   const { password: _hash, ...safeUser } = user;
   return { user: safeUser, token };
 }
+
+export async function joinEvent(userId: number, name: string, eventId: number) {
+  return prisma.participant.create({
+    data: {
+      userId,
+      eventId,
+      name,
+    },
+  });
+}
+
+export async function findUserById(id: number) {
+  return prisma.user.findUnique({ where: { id } });
+}
+
+export async function findParticipant(userId: number, eventId: number) {
+  return prisma.participant.findUnique({
+    where: { userId_eventId: { userId, eventId } },
+  });
+}
+
+export async function joinEventWithSpot(
+  userId: number,
+  name: string,
+  eventId: number,
+) {
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.event.updateMany({
+      where: { id: eventId, spotsLeft: { gt: 0 } },
+      data: { spotsLeft: { decrement: 1 } },
+    });
+
+    if (updated.count === 0) {
+      return null;
+    }
+
+    const participant = await tx.participant.create({
+      data: { userId, name, eventId },
+    });
+    const event = await tx.event.findUnique({ where: { id: eventId } });
+    return { participant, spotsLeft: event?.spotsLeft };
+  });
+}

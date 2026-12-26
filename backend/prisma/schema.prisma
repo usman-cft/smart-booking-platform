@@ -13,19 +13,32 @@ datasource db {
 }
 
 model Event {
-  id          Int    @id @default(autoincrement())
-  name        String
-  spotsLeft   Int
-  description String
-  organizerId Int
-  organizer   User   @relation(fields: [organizerId], references: [id])
+  id           Int           @id @default(autoincrement())
+  name         String
+  spotsLeft    Int
+  description  String
+  organizerId  Int
+  organizer    User          @relation(fields: [organizerId], references: [id])
+  participants Participant[]
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  password  String
-  createdAt DateTime @default(now())
-  events    Event[]
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  password     String
+  createdAt    DateTime      @default(now())
+  events       Event[]
+  participants Participant[]
+}
+
+model Participant {
+  id      Int    @id @default(autoincrement())
+  name    String
+  userId  Int
+  user    User   @relation(fields: [userId], references: [id])
+  eventId Int
+  event   Event  @relation(fields: [eventId], references: [id])
+
+  @@unique([userId, eventId])
 }
