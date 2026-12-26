@@ -4,6 +4,8 @@ export const createEventSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
   spotsLeft: z.number().int().positive("Must be 1 or greater"),
   description: z.string(),
+  startsAt: z.iso.datetime({ offset: true, message: "Invalid date" }).optional(),
+  place: z.string().trim().min(1, "Place cannot be empty").optional(),
 });
 
 export const updateEventSchema = createEventSchema.partial();

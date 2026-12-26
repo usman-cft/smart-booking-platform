@@ -3,6 +3,8 @@ export type Event = {
   name: string;
   spotsLeft: number;
   description: string;
+  startsAt: string | null; // ISO date text; old events have none
+  place: string | null;
   organizerId: number;
 };
 
@@ -17,6 +19,8 @@ export type NewEventInput = {
   name: string;
   spotsLeft: number;
   description: string;
+  startsAt: string;
+  place: string;
 };
 
 // How an event looks for the person who is logged in.

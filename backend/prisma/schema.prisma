@@ -17,6 +17,8 @@ model Event {
   name         String
   spotsLeft    Int
   description  String
+  startsAt     DateTime?
+  place        String?
   organizerId  Int
   organizer    User          @relation(fields: [organizerId], references: [id])
   participants Participant[]

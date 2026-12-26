@@ -8,6 +8,17 @@ type EventCardProps = {
   onLeave?: () => void;
 };
 
+// Turns the stored date text into something like "Wed 30 Dec, 18:00".
+function formatDate(isoDate: string) {
+  return new Date(isoDate).toLocaleString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 // One event as a glass card: name, details, spots left, and an action.
 export default function EventCard({
   event,
@@ -29,6 +40,12 @@ export default function EventCard({
             </span>
           )}
         </div>
+        {(event.startsAt || event.place) && (
+          <div className="mt-3 space-y-1 text-sm font-medium">
+            {event.startsAt && <p>🗓 {formatDate(event.startsAt)}</p>}
+            {event.place && <p>📍 {event.place}</p>}
+          </div>
+        )}
         <p className="mt-3 text-white/70">{event.description}</p>
       </div>
 

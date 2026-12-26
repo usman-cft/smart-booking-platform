@@ -18,6 +18,8 @@ export default function CreateEventPage() {
   const [name, setName] = useState("");
   const [spots, setSpots] = useState("");
   const [description, setDescription] = useState("");
+  const [startsAt, setStartsAt] = useState("");
+  const [place, setPlace] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -28,7 +30,14 @@ export default function CreateEventPage() {
 
     try {
       await createEvent(
-        { name, spotsLeft: Number(spots), description },
+        {
+          name,
+          spotsLeft: Number(spots),
+          description,
+          // the input gives local time; the backend wants the full ISO form
+          startsAt: new Date(startsAt).toISOString(),
+          place,
+        },
         token!,
       );
       navigate("/mine"); // show it in "My events"
@@ -64,10 +73,24 @@ export default function CreateEventPage() {
             value={spots}
             onChange={setSpots}
           />
+          <TextField
+            id="startsAt"
+            label="When?"
+            type="datetime-local"
+            value={startsAt}
+            onChange={setStartsAt}
+          />
+          <TextField
+            id="place"
+            label="Where?"
+            placeholder="Södertälje Padel Center"
+            value={place}
+            onChange={setPlace}
+          />
           <TextAreaField
             id="description"
             label="Details"
-            placeholder="Where, when, what level..."
+            placeholder="What level, what to bring..."
             value={description}
             onChange={setDescription}
           />

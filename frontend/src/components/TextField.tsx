@@ -1,13 +1,13 @@
 type TextFieldProps = {
   id: string;
   label: string;
-  type?: "text" | "email" | "password" | "number";
+  type?: "text" | "email" | "password" | "number" | "datetime-local";
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   autoComplete?: string;
   minLength?: number;
-  min?: number;
+  min?: number | string; // a number, or a date for date inputs
 };
 
 // One form field: a small label and an input with only a bottom line.
@@ -41,7 +41,7 @@ export default function TextField({
         placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 w-full border-0 border-b border-white/20 bg-transparent px-0 py-3 text-lg text-white placeholder-white/25 outline-none transition focus:border-pop [@media(max-height:700px)]:py-2"
+        className="mt-2 w-full border-0 border-b border-white/20 bg-transparent px-0 py-3 text-lg text-white placeholder-white/25 outline-none transition focus:border-pop [color-scheme:dark] [@media(max-height:700px)]:py-2"
       />
     </div>
   );
